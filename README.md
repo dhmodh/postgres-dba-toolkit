@@ -164,9 +164,3 @@ Once this is in place, menu option **10** will show the top statements instead o
   - For production environments, consider creating a dedicated monitoring role.
 
 ---
-
-## License
-
-This project is provided as-is for educational and operational use.  
-You may adapt it to your environment and internal standards as needed.
-```
