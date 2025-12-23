@@ -143,6 +143,99 @@ Once this is in place, menu option **10** will show the top statements instead o
 
 ---
 
+## PostgreSQL DBA Toolkit
+
+PostgreSQL DBA Toolkit is a **psql-based, menu-driven utility** that gives DBAs and developers a quick view into the health and activity of a PostgreSQL database.
+
+It is built entirely from SQL and `psql` scripts – no external application server required.
+
+---
+
+## `.psql` vs `.sql` – Important concept
+
+This project intentionally separates **control logic** from **database queries** by using two different file types.
+
+### `.psql` files (client-side, run by `psql`)
+
+`.psql` files are executed by the **`psql` client**, not by PostgreSQL itself. They are responsible for **orchestration and user interaction**.
+
+They may contain:
+
+* `\echo` – print menu text and messages
+* `\prompt` – read user input
+* `\set` – define variables
+* `\i` – include and execute other files
+* Simple control flow (menus, loops)
+* SQL statements (which `psql` then sends to the server)
+
+In this toolkit:
+
+* **`start.psql`** is the main entry point
+* It displays the menu, reads your choice, and dispatches to the correct `.sql` file
+
+> `.psql` files control *how* things run.
+
+---
+
+### `.sql` files (server-side, run by PostgreSQL)
+
+`.sql` files contain **pure SQL only**. They are executed by the **PostgreSQL server**.
+
+They may contain:
+
+* `SELECT`, `WITH`, `JOIN`, `CASE`
+* Queries against `pg_stat_*` views
+* DDL (`CREATE EXTENSION`, etc.) if needed
+
+They must **NOT** contain:
+
+* `\i`, `\set`, `\prompt`, `\echo`
+* Any `psql` backslash commands
+
+In this toolkit:
+
+* Each menu option corresponds to **one `.sql` file** in the `sql/` directory
+* Example: option `2` runs `sql/2_table_sizes.sql`
+
+> `.sql` files control *what* is queried.
+
+---
+
+### Why this separation matters
+
+Keeping `.psql` and `.sql` responsibilities separate avoids common errors such as:
+
+```
+ERROR: syntax error at or near "\\"
+```
+
+This error happens when a `psql` command (like `\i`) is accidentally sent to the PostgreSQL server.
+
+**Rule of thumb:**
+
+* If a line starts with `\` → it belongs in a `.psql` file
+* If it is valid SQL → it belongs in a `.sql` file
+
+This design makes the toolkit:
+
+* Easier to reason about
+* Safer to run in production
+* Simple to extend and debug
+
+---
+
+## How this toolkit works (summary)
+
+1. You start the toolkit by running `start.psql` inside `psql`.
+2. `start.psql` prints a menu and asks for input.
+3. Based on the input, `psql` includes the corresponding `.sql` file.
+4. PostgreSQL executes the SQL and returns results.
+5. Control returns to `start.psql`, which shows the menu again.
+
+This clear separation is the reason the toolkit remains reliable and portable across PostgreSQL versions.
+
+---
+
 ## Customization tips
 
 - **Change the base directory**  
