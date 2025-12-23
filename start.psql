@@ -1,0 +1,65 @@
+\set BASEDIR '/Users/dishantmodh/Project/Postgres_DBA'
+
+\echo ''
+\echo '================================='
+\echo '     PostgreSQL DBA Toolkit'
+\echo '================================='
+\echo ''
+\echo '1 - Database information'
+\echo '2 - Largest tables'
+\echo '3 - Active queries'
+\echo '4 - Blocking locks'
+\echo '5 - Index usage'
+\echo '6 - Connection statistics'
+\echo '7 - Autovacuum activity'
+\echo '8 - Long-running transactions'
+\echo '9 - Index bloat (estimate)'
+\echo '10 - Top queries (pg_stat_statements)'
+\echo 'q - Quit'
+\echo ''
+
+\prompt 'Choose option: ' choice
+
+-- Compute boolean flags for each option; values will be 't' or 'f'
+SELECT
+  (:'choice' = '1') AS is_1,
+  (:'choice' = '2') AS is_2,
+  (:'choice' = '3') AS is_3,
+  (:'choice' = '4') AS is_4,
+  (:'choice' = '5') AS is_5,
+  (:'choice' = '6') AS is_6,
+  (:'choice' = '7') AS is_7,
+  (:'choice' = '8') AS is_8,
+  (:'choice' = '9') AS is_9,
+  (:'choice' = '10') AS is_10,
+  (:'choice' = 'q') AS is_q;
+\gset
+
+\if :is_1
+  \i :BASEDIR/sql/1_db_info.sql
+\elif :is_2
+  \i :BASEDIR/sql/2_table_sizes.sql
+\elif :is_3
+  \i :BASEDIR/sql/3_active_queries.sql
+\elif :is_4
+  \i :BASEDIR/sql/4_locks.sql
+\elif :is_5
+  \i :BASEDIR/sql/5_index_usage.sql
+\elif :is_6
+  \i :BASEDIR/sql/6_connection_stats.sql
+\elif :is_7
+  \i :BASEDIR/sql/7_autovacuum_activity.sql
+\elif :is_8
+  \i :BASEDIR/sql/8_long_running_tx.sql
+\elif :is_9
+  \i :BASEDIR/sql/9_index_bloat_estimate.sql
+\elif :is_10
+  \i :BASEDIR/sql/10_top_queries_pg_stat_statements.sql
+\elif :is_q
+  \quit
+\else
+  \echo 'Invalid option'
+\endif
+
+\prompt 'Press Enter to continue...' dummy
+\i :BASEDIR/start.psql
